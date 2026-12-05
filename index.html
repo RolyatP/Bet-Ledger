@@ -271,7 +271,10 @@ input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(
 {"book":"DraftKings","amount":500,"date":null,"notes":"prior deposit"},
 {"book":"DraftKings","amount":500,"date":"2026-12-04","notes":""},
 {"book":"FanDuel","amount":150,"date":null,"notes":"starting deposit"},
-{"book":"Caesars","amount":null,"date":null,"notes":"amount not yet known"}
+{"book":"Caesars","amount":150,"date":"2026-01-01","notes":""},
+{"book":"Caesars","amount":100,"date":"2026-01-01","notes":""},
+{"book":"Caesars","amount":100,"date":"2026-01-25","notes":""},
+{"book":"Caesars","amount":40,"date":"2026-09-14","notes":""}
 ]
 </script>
 <script>
@@ -318,7 +321,7 @@ function renderDeposits(all){
  const total=DEPOSITS.reduce((s,d)=>s+(known(d.amount)?d.amount:0),0);
  books+=`<tr><td>Known deposits</td><td>${cash(total)}</td><td></td></tr>`;
  document.getElementById('depBooks').innerHTML=books;
- document.getElementById('depNote').textContent='Settled net is graded bets for that book. Pending bets are not in it. Caesars is left out of the known-deposits total because that amount is not in yet.';
+ document.getElementById('depNote').textContent='Settled net is graded bets for that book. Pending bets are not in it.';
 }
 function table(el,key,all){const g={};all.forEach(b=>{(g[b[key]||'—']??=[]).push(b)});
  let h='<tr><th></th><th>W-L-P</th><th>Win %</th><th>Net</th></tr>';
