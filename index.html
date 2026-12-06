@@ -6,6 +6,7 @@
 <!--
   HOW TO ADD BETS (for assistants): edit the JSON array in <script id="seed">.
   Fields: id (unique string), date (YYYY-MM-DD), pick, game, odds (American, int), stake (number),
+  toWin (optional number: the slip's to-win when it differs from the amount odds compute; the row still shows odds, and profit uses toWin),
   confidence ("Lean"|"Standard"|"Strong"...), sport, type, book,
   result ("pending"|"won"|"lost"|"push"|"void"), notes, clv (optional: true/false = beat closing line),
   bonus (optional: true = bonus bet, $0 cash risk). A bonus loss is $0 and a bonus win is the
@@ -81,7 +82,7 @@ input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(
 <datalist id="tl"><option>Spread<option>Total<option>Moneyline<option>Parlay<option>Teaser<option>Prop<option>Other</datalist>
 <script id="seed" type="application/json">
 [
-{"id":"s193","date":"2026-12-06","pick":"Giants +6.5","game":"49ers @ Giants (Sun Dec 6, 2026 1:00 PM ET, FOX) LIVE","odds":-105.26315789473684,"stake":100,"confidence":"Standard","sport":"NFL","type":"Spread","book":"Wagner","result":"pending","gamble":true,"notes":"Wagner straight bet on awsome.77711.eu, account Bookhouse300: New York Giants +6.5 vs San Francisco 49ers. San Francisco 49ers at New York Giants, MetLife Stadium, Sun Dec 6, 1:00 PM ET, FOX. Live bet, placed while the 1:00 PM ET game was in progress. Ticket price -105. Cash wagered $100.00 to win $95.00, pays $195.00. -105 on $100 computes to $95.24, so the odds field is the price that pays the slip's $95. Confirmation 178987478. Placed Dec 6, 2026 about 11:10 AM PT (slip time 2:19 PM ET)."},
+{"id":"s193","date":"2026-12-06","pick":"Giants +6.5","game":"49ers @ Giants (Sun Dec 6, 2026 1:00 PM ET, FOX) LIVE","odds":-105,"stake":100,"toWin":95,"confidence":"Standard","sport":"NFL","type":"Spread","book":"Wagner","result":"pending","gamble":true,"notes":"Wagner straight bet on awsome.77711.eu, account Bookhouse300: New York Giants +6.5 vs San Francisco 49ers. San Francisco 49ers at New York Giants, MetLife Stadium, Sun Dec 6, 1:00 PM ET, FOX. Live bet, placed while the 1:00 PM ET game was in progress. Odds -105. Cash wagered $100.00 to win $95.00, pays $195.00. Confirmation 178987478. Placed Dec 6, 2026 about 11:10 AM PT (slip time 2:19 PM ET)."},
 {"id":"s192","date":"2026-12-06","pick":"3-team 6-pt teaser: Bengals -1 / Bills -2.5 / Steelers +8.5","game":"NFL: Bengals at Browns (Sun Dec 6, 2026 1:00 PM ET), Bills at Patriots (4:25 PM ET), Texans at Steelers (8:20 PM ET)","odds":180,"stake":100,"confidence":"Standard","sport":"NFL","type":"Teaser","book":"Wagner","result":"pending","notes":"Wagner 3-team 6-point NFL teaser on awsome.77711.eu, account Bookhouse300: Cincinnati Bengals -1 (Even) at Cleveland Browns, Buffalo Bills -2.5 (-105) at New England Patriots, Pittsburgh Steelers +8.5 (-115) vs Houston Texans. Odds +180. Cash wagered $100.00 to win $180.00, pays $280.00. Confirmation 178982101. Placed Dec 6, 2026 about 9:12 AM PT (12:12 PM ET). Bengals at Browns, Sun Dec 6, 1:00 PM ET. Bills at Patriots, 4:25 PM ET. Texans at Steelers, 8:20 PM ET."},
 {"id":"s191","date":"2026-12-05","pick":"Donovan Clingan Over 11.5 rebounds","game":"Grizzlies @ Trail Blazers (Sat Dec 5, 2026 10:00 PM ET)","odds":-125,"stake":75,"confidence":"Standard","sport":"NBA","type":"Prop","book":"CrazyWager","result":"pending","notes":"CrazyWager straight bet: Donovan Clingan (Portland) Over 11.5 rebounds. Memphis Grizzlies at Portland Trail Blazers, Sat Dec 5, 10:00 PM ET. Must start for action. Odds -125. Cash wagered $75.00 to win $60.00, pays $135.00. Ticket 1593312011. Placed Dec 5, 2026."},
 {"id":"s190","date":"2026-12-05","pick":"Nazem Kadri Over 2.5 shots","game":"Avalanche @ Rangers (Sat Dec 5, 2026 7:07 PM ET)","odds":120,"stake":75,"confidence":"Standard","sport":"NHL","type":"Prop","book":"CrazyWager247","result":"pending","notes":"CrazyWager247 straight bet: Nazem Kadri (Colorado) Over 2.5 shots on goal, including overtime. Colorado Avalanche at New York Rangers, Sat Dec 5, 7:07 PM ET. Odds +120. Cash wagered $75.00 to win $90.00, pays $165.00. Ticket G16676115. Placed Dec 5, 2026."},
@@ -293,7 +294,7 @@ const F={status:'All',sport:'All'};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(overlay));
 function bets(){const ids=new Set(SEED.map(b=>b.id));const out=SEED.map(b=>b.id in overlay?overlay[b.id]:b).filter(Boolean);
  for(const id in overlay)if(!ids.has(id)&&overlay[id])out.push(overlay[id]);return out}
-function win(b){const o=+b.odds,s=+b.stake;return o>0?s*o/100:s*100/Math.abs(o)}
+function win(b){if(b.toWin!=null&&b.toWin!=='')return +b.toWin;const o=+b.odds,s=+b.stake;return o>0?s*o/100:s*100/Math.abs(o)}
 function profit(b){return b.result==='won'?win(b):b.result==='lost'?(b.bonus?0:-b.stake):0}
 const r2=x=>Math.round(x*100)/100;
 const money=(x,sign=true)=>{x=r2(x);const a=Math.abs(x).toLocaleString('en-US',{maximumFractionDigits:2});return (x<0?'−':(sign&&x>0?'+':''))+'$'+a};
@@ -371,7 +372,7 @@ frm.addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='ok')retur
  b.hedgeGroup=String(d.hedgeGroup||'').trim();if(!b.hedgeGroup)delete b.hedgeGroup;
  if(d.gamble==='true')b.gamble=true;else delete b.gamble;
  b.picker=String(d.picker||'').trim();if(!b.picker)delete b.picker;put(b)});
-const COLS=['id','date','pick','game','odds','stake','bonus','hedge','hedgeGroup','gamble','picker','confidence','sport','type','book','result','profit','notes','clv'];
+const COLS=['id','date','pick','game','odds','stake','toWin','bonus','hedge','hedgeGroup','gamble','picker','confidence','sport','type','book','result','profit','notes','clv'];
 document.getElementById('exp').onclick=()=>{const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const csv=[COLS.join(',')].concat(bets().map(b=>COLS.map(c=>q(c==='profit'?r2(profit(b)):b[c])).join(','))).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='bet-ledger.csv';a.click()};
@@ -381,7 +382,7 @@ function parseCSV(s){const rows=[];let r=[],f='',q=false;for(let i=0;i<s.length;
 document.getElementById('imp').onclick=()=>document.getElementById('file').click();
 document.getElementById('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const rows=parseCSV(await f.text());const hd=rows.shift().map(h=>h.trim().toLowerCase());let n=0;
  for(const r of rows){const b={};hd.forEach((h,i)=>{if(COLS.includes(h)&&h!=='profit')b[h]=r[i]});if(!b.pick||!b.date)continue;
-  b.odds=+b.odds;b.stake=+b.stake;b.result=(b.result||'pending').toLowerCase();if(b.bonus==='true'||b.bonus===true)b.bonus=true;else delete b.bonus;if(b.hedge==='true'||b.hedge===true)b.hedge=true;else delete b.hedge;b.hedgeGroup=String(b.hedgeGroup||'').trim();if(!b.hedgeGroup)delete b.hedgeGroup;if(b.gamble==='true'||b.gamble===true)b.gamble=true;else delete b.gamble;b.picker=String(b.picker||'').trim();if(!b.picker)delete b.picker;if(b.clv==='true'||b.clv==='false')b.clv=b.clv==='true';else delete b.clv;
+  b.odds=+b.odds;b.stake=+b.stake;if(b.toWin==null||b.toWin==='')delete b.toWin;else b.toWin=+b.toWin;b.result=(b.result||'pending').toLowerCase();if(b.bonus==='true'||b.bonus===true)b.bonus=true;else delete b.bonus;if(b.hedge==='true'||b.hedge===true)b.hedge=true;else delete b.hedge;b.hedgeGroup=String(b.hedgeGroup||'').trim();if(!b.hedgeGroup)delete b.hedgeGroup;if(b.gamble==='true'||b.gamble===true)b.gamble=true;else delete b.gamble;b.picker=String(b.picker||'').trim();if(!b.picker)delete b.picker;if(b.clv==='true'||b.clv==='false')b.clv=b.clv==='true';else delete b.clv;
   if(!b.id){b.id='u'+Date.now().toString(36)+n;b._added=Date.now()+n}overlay[b.id]=b;n++}save();render();alert(`Imported ${n} bets (matching ids updated).`);e.target.value=''};
 document.getElementById('reset').onclick=()=>{if(confirm('Discard all browser changes and revert to the seed?')){overlay={};save();render()}};
 render();
