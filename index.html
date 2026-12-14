@@ -19,7 +19,8 @@
   Fields: book, amount (number, or null when unknown), date (YYYY-MM-DD or null), notes.
   A null amount is shown as TBD, never as $0.
   Bets appear in the log in seed-array order within a day (put newer bets first).
-  The Pending view sorts by gameTime, latest first. Bets with no gameTime stay at the end.
+  Pending bets sort by gameTime, earliest ending first. A parlay uses its latest leg. Bets with no gameTime stay at the end of the pending list.
+  Graded bets sort by placed date, newest first. When both are shown, pending bets stay above graded bets.
   UNIT_SIZE below = $ per unit. Browser edits are stored in localStorage key "betLedger.overlay.v1"
   as {id: bet|null}, layered over the seed; seed bets without an override always show the seed version.
 -->
@@ -307,6 +308,7 @@ input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(
 {"book":"DraftKings","amount":500,"date":null,"notes":"prior deposit"},
 {"book":"DraftKings","amount":500,"date":"2026-12-04","notes":""},
 {"book":"FanDuel","amount":150,"date":null,"notes":"starting deposit"},
+{"book":"FanDuel","amount":300,"date":"2026-12-14","notes":"about 4:00 PM ET"},
 {"book":"Caesars","amount":300,"date":null,"notes":"starting bankroll when the ledger began"}
 ]
 </script>
@@ -315,9 +317,10 @@ const UNIT_SIZE=100, KEY='betLedger.overlay.v1';
 const DEPOSITS=JSON.parse(document.getElementById('deposits').textContent);
 const SEED=JSON.parse(document.getElementById('seed').textContent);
 let overlay=JSON.parse(localStorage.getItem(KEY)||'{}');
-const SORT_KEY='betLedger.pendingSort.v1';
+const SORT_KEY='betLedger.pendingSort.v2';
+try{localStorage.removeItem('betLedger.pendingSort.v1')}catch(e){}
 const savedSort=localStorage.getItem(SORT_KEY);
-const F={status:'All',sport:'All',pendingSort:['latest','earliest','placed'].includes(savedSort)?savedSort:'latest'};
+const F={status:'All',sport:'All',pendingSort:['latest','earliest','placed'].includes(savedSort)?savedSort:'earliest'};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(overlay));
 function bets(){const ids=new Set(SEED.map(b=>b.id));const out=SEED.map(b=>b.id in overlay?overlay[b.id]:b).filter(Boolean);
  for(const id in overlay)if(!ids.has(id)&&overlay[id])out.push(overlay[id]);return out}
@@ -373,18 +376,21 @@ function render(){const all=bets(),a=agg(all);
  table('bySport','sport',all);table('byConf','confidence',all);renderDeposits(all);
  seg('fStatus',['All','Pending','Settled'],'status');
  const sortEl=$('fPendingSort');
- if(F.status==='Pending'){sortEl.hidden=false;seg('fPendingSort',[['latest','Game time: latest first'],['earliest','Game time: earliest first'],['placed','Placed order']],'pendingSort')}
+ if(F.status==='Pending'){sortEl.hidden=false;seg('fPendingSort',[['earliest','Game time: earliest first'],['latest','Game time: latest first'],['placed','Placed order']],'pendingSort')}
  else sortEl.hidden=true;
  seg('fSport',['All',...[...new Set(all.map(b=>b.sport).filter(Boolean))].sort()],'sport');
  const vis=all.map((b,i)=>[b,i]).filter(([b])=>(F.status==='All'||(F.status==='Pending'?b.result==='pending':b.result!=='pending'))&&(F.sport==='All'||b.sport===F.sport));
  const placedOrder=(x,y)=>y[0].date.localeCompare(x[0].date)||(x[0]._added&&y[0]._added?y[0]._added-x[0]._added:(y[0]._added||0)-(x[0]._added||0)||x[1]-y[1]);
- const byGame=F.status==='Pending'&&F.pendingSort!=='placed';
- if(byGame){const dir=F.pendingSort==='earliest'?1:-1;vis.sort((x,y)=>{const tx=gameStamp(x[0]),ty=gameStamp(y[0]);if(tx==null&&ty==null)return x[1]-y[1];if(tx==null)return 1;if(ty==null)return -1;return tx===ty?x[1]-y[1]:(tx-ty)*dir})}
+ const gameOrder=(dir)=>(x,y)=>{const tx=gameStamp(x[0]),ty=gameStamp(y[0]);if(tx==null&&ty==null)return x[1]-y[1];if(tx==null)return 1;if(ty==null)return -1;return tx===ty?x[1]-y[1]:(tx-ty)*dir};
+ if(F.status==='All')vis.sort((x,y)=>{const px=x[0].result==='pending',py=y[0].result==='pending';if(px!==py)return px?-1:1;return px?gameOrder(1)(x,y):placedOrder(x,y)});
+ else if(F.status==='Pending'&&F.pendingSort!=='placed')vis.sort(gameOrder(F.pendingSort==='earliest'?1:-1));
  else vis.sort(placedOrder);
- const days={};vis.forEach(([b])=>{(days[byGame?gameDayKey(b):b.date]??=[]).push(b)});let h='';
- for(const d in days){const net=days[d].reduce((s,b)=>s+profit(b),0);const dt=d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'No game time';
+ const days={},order=[];
+ vis.forEach(([b])=>{const pendingBlock=b.result==='pending'&&!(F.status==='Pending'&&F.pendingSort==='placed');const key=(pendingBlock?'g:':'d:')+(pendingBlock?gameDayKey(b):b.date);if(!days[key]){days[key]=[];order.push(key)}days[key].push(b)});
+ let h='';
+ for(const key of order){const d=key.slice(2);const net=days[key].reduce((s,b)=>s+profit(b),0);const dt=d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):(key.startsWith('g:')?'No game time':'');
   h+=`<div class="day"><span>${dt}</span><span class="${cls(net)}">${money(net)}</span></div>`;
-  for(const b of days[d]){const p=profit(b);h+=`<div class="card bet" data-id="${esc(b.id)}"><div class="bh"><div><div class="pk">${esc(b.pick)}${b.result==='pending'?'<span class="st">Pending</span>':''}</div><div class="mut">${esc(b.game)}</div></div>
+  for(const b of days[key]){const p=profit(b);h+=`<div class="card bet" data-id="${esc(b.id)}"><div class="bh"><div><div class="pk">${esc(b.pick)}${b.result==='pending'?'<span class="st">Pending</span>':''}</div><div class="mut">${esc(b.game)}</div></div>
    <div class="rt"><div class="odds">${b.odds>0?'+':''}${b.odds}</div><div class="mut">${b.bonus?`$${r2(+b.stake)} bonus`:`$${r2(+b.stake)}`} to win $${r2(win(b))}</div><div class="res ${cls(p)}">${b.result==='pending'?'Pending':b.result==='void'?'Void':b.result==='push'?'Push $0':money(p)}</div></div></div>
    <div class="tags">${b.bonus?'<span class="tag">Bonus bet</span>':''}${hedgeTag(b,all)}${gambleTag(b)}${b.picker?`<span class="tag">${esc(b.picker)}</span>`:''}${[b.confidence,b.sport,b.type,b.book].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
    ${b.notes?`<div class="notes">${esc(b.notes)}</div>`:''}<div class="acts"><div>${['won','lost','push','void'].map(r=>`<button data-a="res" data-r="${r}" class="${b.result===r?'sel':''}">${r[0].toUpperCase()+r.slice(1)}</button>`).join('')}</div><div><button data-a="edit">Edit</button><button data-a="del">Delete</button></div></div></div>`}}
