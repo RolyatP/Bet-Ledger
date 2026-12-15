@@ -1,0 +1,228 @@
+[
+  {
+    "id": "d1",
+    "sport": "NFL",
+    "date": "2026-11-29",
+    "week": 12,
+    "site": "DK",
+    "slate": "Sunday main",
+    "contest": "NFL $125K Fair Catch [Single Entry]",
+    "contestType": "Single Entry",
+    "fee": 12,
+    "guarantee": 125000,
+    "field": 12254,
+    "lineupLabel": "Lineup A",
+    "lineup": [
+      {
+        "slot": "QB",
+        "player": "C.J. Stroud"
+      },
+      {
+        "slot": "RB",
+        "player": "Chris Rodriguez Jr."
+      },
+      {
+        "slot": "RB",
+        "player": "Cam Skattebo"
+      },
+      {
+        "slot": "WR",
+        "player": "Nico Collins"
+      },
+      {
+        "slot": "WR",
+        "player": "Tank Dell"
+      },
+      {
+        "slot": "WR",
+        "player": "Zay Flowers"
+      },
+      {
+        "slot": "TE",
+        "player": "Tyler Warren"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Antonio Williams"
+      },
+      {
+        "slot": "DST",
+        "player": "Jaguars"
+      }
+    ],
+    "salary": 49600,
+    "score": 134.74,
+    "place": 2913,
+    "cashLine": null,
+    "winnings": 0,
+    "result": "missed",
+    "notes": "Finish is against the 12,254 max because the final entered field was cut off (7,368 had entered as of 9:20 AM ET, before lock)."
+  },
+  {
+    "id": "d2",
+    "sport": "NFL",
+    "date": "2026-11-29",
+    "week": 12,
+    "site": "DK",
+    "slate": "Sunday main",
+    "contest": "NFL $50K Fair Catch [Single Entry]",
+    "contestType": "Single Entry",
+    "fee": 12,
+    "guarantee": 50000,
+    "field": 4900,
+    "lineupLabel": "Lineup B",
+    "lineup": [
+      {
+        "slot": "QB",
+        "player": "Trevor Lawrence"
+      },
+      {
+        "slot": "RB",
+        "player": "Bijan Robinson"
+      },
+      {
+        "slot": "RB",
+        "player": "Jonathan Taylor"
+      },
+      {
+        "slot": "WR",
+        "player": "Josh Cameron"
+      },
+      {
+        "slot": "WR",
+        "player": "Carnell Tate"
+      },
+      {
+        "slot": "WR",
+        "player": "Malik Nabers"
+      },
+      {
+        "slot": "TE",
+        "player": "Brenton Strange"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Antonio Williams"
+      },
+      {
+        "slot": "DST",
+        "player": "Commanders"
+      }
+    ],
+    "salary": 49400,
+    "score": 167.22,
+    "place": 85,
+    "cashLine": null,
+    "winnings": 50,
+    "result": "cashed",
+    "notes": "Field of about 4,900, taken from the DK screenshot."
+  },
+  {
+    "id": "dk-198798078-5378418149",
+    "sport": "NBA",
+    "date": "2026-12-14",
+    "site": "DK",
+    "contest": "NBA $12K And-One [20 Entry Max]",
+    "contestId": "198798078",
+    "entryId": "5378418149",
+    "contestType": "GPP",
+    "fee": 1,
+    "field": 14268,
+    "rank": 5465,
+    "percentile": 61.4,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "PG",
+        "player": "Anthony Black"
+      },
+      {
+        "slot": "SG",
+        "player": "Cedric Coward"
+      },
+      {
+        "slot": "SF",
+        "player": "Desmond Bane"
+      },
+      {
+        "slot": "PF",
+        "player": "Kel'el Ware"
+      },
+      {
+        "slot": "C",
+        "player": "Moussa Diabate"
+      },
+      {
+        "slot": "G",
+        "player": "Derrick White"
+      },
+      {
+        "slot": "F",
+        "player": "Naji Marshall"
+      },
+      {
+        "slot": "UTIL",
+        "player": "Paul George"
+      }
+    ],
+    "score": 286.5,
+    "winnings": 0,
+    "result": "missed",
+    "payoutInferred": true,
+    "notes": "Payout inferred. The standings export has no payout column."
+  },
+  {
+    "id": "dk-198817045-5378426243",
+    "sport": "NBA",
+    "date": "2026-12-14",
+    "site": "DK",
+    "contest": "NBA $500 And-One",
+    "contestId": "198817045",
+    "entryId": "5378426243",
+    "contestType": "GPP",
+    "fee": 1,
+    "field": 594,
+    "rank": 403,
+    "percentile": 31.6,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "PG",
+        "player": "Jalen Suggs"
+      },
+      {
+        "slot": "SG",
+        "player": "Cam Spencer"
+      },
+      {
+        "slot": "SF",
+        "player": "Paul George"
+      },
+      {
+        "slot": "PF",
+        "player": "Naji Marshall"
+      },
+      {
+        "slot": "C",
+        "player": "Neemias Queta"
+      },
+      {
+        "slot": "G",
+        "player": "Derrick White"
+      },
+      {
+        "slot": "F",
+        "player": "Kel'el Ware"
+      },
+      {
+        "slot": "UTIL",
+        "player": "Bam Adebayo"
+      }
+    ],
+    "score": 264.25,
+    "winnings": 0,
+    "result": "missed",
+    "payoutInferred": true,
+    "notes": "Payout inferred. The standings export has no payout column."
+  }
+]

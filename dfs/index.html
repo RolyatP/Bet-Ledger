@@ -4,36 +4,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DFS Ledger">
 <!--
-  HOW TO ADD DFS ENTRIES (for assistants): edit the JSON array in <script id="seed">.
-  Newest first. Fields:
-    id            unique string. Seed ids are d1, d2, ...
-    date          YYYY-MM-DD
-    week          NFL week number
-    site          "DK" (DraftKings) or "FD" (FanDuel)
-    slate         e.g. "Sunday main"
-    contest       contest name
-    contestType   "Single Entry" | "3-max" | "GPP" | "Cash"
-    fee           entry fee in dollars
-    guarantee     contest guarantee in dollars (optional)
-    field         field size (optional; null if unknown)
-    lineupLabel   e.g. "Lineup A"
-    lineup        [{"slot","player"}, ...] in roster order
-    salary        salary used (optional)
-    score         fantasy score (optional while pending)
-    place         finish place (optional)
-    cashLine      cash line, score or place (optional)
-    winnings      payout received, not profit. Omit or null while pending.
-    result        "pending" | "cashed" | "missed"
-    notes
+  Entries live in entries.json (a JSON array), not in this file.
+  Schema and the standings importer: see dfs/README.md.
+  Append DraftKings standings with dfs/tools/log_from_standings.py.
+  Do not add a second page for another sport. NFL and NBA share this ledger.
   Profit = winnings - fee for cashed and missed entries. Pending profit is $0.
   Pending fees are "in play" and do not move the bankroll until the entry settles.
-  STARTING_BANKROLL in the script below is the bankroll before any entries.
-  Bankroll = STARTING_BANKROLL + settled net.
+  STARTING_BANKROLL below is the bankroll before any entries.
+  Bankroll = STARTING_BANKROLL + settled net across every sport.
+  The sport filter changes stats, the chart and the log. It does not split the bankroll.
   Salary caps (display only): DK $50,000, FD $60,000.
   Browser edits are stored in localStorage key "dfsLedger.overlay.v1"
-  as {id: entry|null}, layered over the seed. Seed entries without an override
-  always show the seed version. This page does not read or write the Bet Ledger
-  key "betLedger.overlay.v1".
+  as {id: entry|null}, layered over entries.json. This page does not read or write
+  the Bet Ledger key "betLedger.overlay.v1".
 -->
 <style>
 :root{color-scheme:dark;--bg:#0f1115;--card:#171a21;--card2:#1d212a;--line:#2a2f3a;--tx:#e7e9ee;--mut:#8b93a3;--grn:#3ecf8e;--red:#f26d6d;--yel:#e5c07b;--acc:#7aa2f7}
@@ -59,7 +42,8 @@ button{background:var(--card2);color:var(--tx);border:1px solid var(--line);bord
 button:hover{border-color:var(--acc)}button.pri{background:var(--acc);color:#0f1115;border-color:var(--acc);font-weight:600}
 .filters{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button.on{background:var(--acc);color:#0f1115;border-color:var(--acc)}
 .scroller{overflow-x:auto}
-.logtable{min-width:860px}
+.logtable{min-width:980px}
+.logtable td:nth-child(2){max-width:280px}
 .logtable td,.logtable th{white-space:normal;vertical-align:top}
 .logtable .num{text-align:right;white-space:nowrap}
 .logtable th:nth-child(1),.logtable th:nth-child(2),.logtable td:nth-child(1),.logtable td:nth-child(2){text-align:left}
@@ -77,6 +61,8 @@ button:hover{border-color:var(--acc)}button.pri{background:var(--acc);color:#0f1
 .notes{color:#c3c8d2;font-size:13.5px;margin:4px 0 0}
 .st{font-size:11px;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:middle;background:#3a3420;color:var(--yel);font-weight:650}
 .st.ok{background:#163528;color:var(--grn)}.st.bad{background:#3a1d1d;color:var(--red)}
+.sport{font-size:11px;font-weight:700;letter-spacing:.4px;margin-left:6px;color:var(--acc)}
+.inf{display:block;font-size:11px;color:var(--mut);font-weight:500}
 dialog{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;max-width:640px;width:94vw;max-height:90vh;overflow:auto}
 dialog::backdrop{background:#000a}form .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}label.f{grid-column:1/-1}
@@ -89,9 +75,10 @@ textarea{resize:vertical}
 }
 </style></head><body><div class="wrap">
 <div class="nav"><a href="../index.html">Bet Ledger</a><span>·</span><span>DFS</span></div>
-<h1>DFS Ledger</h1>
+<div class="logh" style="margin:0 0 4px"><h1 style="margin:0">DFS Ledger</h1><div class="seg" id="fSport"></div></div>
+<p class="mut" style="margin:0 0 14px">Stats, the chart and the log follow the sport filter. Bankroll stays combined.</p>
 <div class="top">
-<div class="card"><div class="mut">Net profit</div><div class="big" id="net"></div><div class="mut" id="sub"></div></div>
+<div class="card"><div class="mut" id="netLabel">Net profit</div><div class="big" id="net">…</div><div class="mut" id="sub"></div></div>
 <div class="card"><div class="mut">Bankroll</div><div class="big" id="bank"></div><div class="mut" id="bankSub"></div></div>
 </div>
 <div class="card stats">
@@ -106,18 +93,19 @@ textarea{resize:vertical}
 </div>
 <div class="stack">
 <div class="card"><h3>By week</h3><table id="byWeek"></table></div>
-<div class="card"><h3>Running bankroll</h3><div id="chart"></div><p class="mut" id="chartNote" style="margin:8px 0 0"></p></div>
+<div class="card"><h3 id="chartTitle">Running bankroll</h3><div id="chart"></div><p class="mut" id="chartNote" style="margin:8px 0 0"></p></div>
 </div>
 <div class="logh"><h2>Entry log</h2><div class="seg"><button type="button" id="imp">Import CSV</button><button type="button" id="exp">Export CSV</button><button type="button" class="pri" id="add">Add entry</button></div></div>
 <div class="filters"><div class="seg" id="fStatus"></div><div class="seg" id="fSite"></div><div class="seg" id="fType"></div></div>
 <div class="card scroller"><table class="logtable" id="log"></table></div>
-<p class="mut" style="margin-top:30px">Changes are saved in this browser. <button type="button" id="reset" style="font-size:12px;padding:3px 8px">Reset to seed</button></p>
+<p class="mut" style="margin-top:30px">Changes are saved in this browser. <button type="button" id="reset" style="font-size:12px;padding:3px 8px">Reset to file</button></p>
 <input type="file" id="file" accept=".csv,text/csv" hidden>
 </div>
 <dialog id="dlg"><form method="dialog" id="frm" autocomplete="off"><h3 id="dt">Add entry</h3><div class="g">
 <label class="f">Lineup label<input name="lineupLabel" required placeholder="Lineup A"></label>
 <label class="f">Contest<input name="contest" required placeholder="NFL $125K Fair Catch [Single Entry]"></label>
 <label>Date<input name="date" type="date" required></label>
+<label>Sport<select name="sport"></select></label>
 <label>Week<input name="week" type="number" min="1" max="22" step="1" placeholder="12"></label>
 <label>Site<select name="site"></select></label>
 <label>Slate<input name="slate" placeholder="Sunday main"></label>
@@ -128,91 +116,27 @@ textarea{resize:vertical}
 <label>Field size<input name="field" type="number" step="1" min="0" placeholder="Unknown"></label>
 <label>Salary used<input name="salary" type="number" step="1" min="0"></label>
 <label>Score<input name="score" type="number" step="0.01"></label>
-<label>Finish place<input name="place" type="number" step="1" min="1"></label>
+<label>Rank<input name="rank" type="number" step="1" min="1"></label>
+<label>Beaten %<input name="percentile" type="number" step="0.1" min="0" max="100" placeholder="Field beaten"></label>
 <label>Cash line<input name="cashLine" type="number" step="0.01" placeholder="Optional"></label>
 <label>Winnings ($)<input name="winnings" type="number" step="0.01" min="0" placeholder="Payout, not profit"></label>
+<label class="f"><span>Payout</span><span style="display:flex;align-items:center;gap:8px;color:var(--tx)"><input name="payoutInferred" type="checkbox" style="width:auto"> Inferred</span></label>
 <label class="f">Lineup<textarea name="lineupText" rows="9" placeholder="QB C.J. Stroud&#10;RB Chris Rodriguez Jr.&#10;DST Jaguars"></textarea></label>
 <label class="f">Notes<textarea name="notes" rows="2"></textarea></label>
 </div>
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok" id="save">Save</button></div>
 </form></dialog>
-<script id="seed" type="application/json">
-[
-  {
-    "id": "d1",
-    "date": "2026-11-29",
-    "week": 12,
-    "site": "DK",
-    "slate": "Sunday main",
-    "contest": "NFL $125K Fair Catch [Single Entry]",
-    "contestType": "Single Entry",
-    "fee": 12,
-    "guarantee": 125000,
-    "field": 12254,
-    "lineupLabel": "Lineup A",
-    "lineup": [
-      {"slot": "QB", "player": "C.J. Stroud"},
-      {"slot": "RB", "player": "Chris Rodriguez Jr."},
-      {"slot": "RB", "player": "Cam Skattebo"},
-      {"slot": "WR", "player": "Nico Collins"},
-      {"slot": "WR", "player": "Tank Dell"},
-      {"slot": "WR", "player": "Zay Flowers"},
-      {"slot": "TE", "player": "Tyler Warren"},
-      {"slot": "FLEX", "player": "Antonio Williams"},
-      {"slot": "DST", "player": "Jaguars"}
-    ],
-    "salary": 49600,
-    "score": 134.74,
-    "place": 2913,
-    "cashLine": null,
-    "winnings": 0,
-    "result": "missed",
-    "notes": "Finish is against the 12,254 max because the final entered field was cut off (7,368 had entered as of 9:20 AM ET, before lock)."
-  },
-  {
-    "id": "d2",
-    "date": "2026-11-29",
-    "week": 12,
-    "site": "DK",
-    "slate": "Sunday main",
-    "contest": "NFL $50K Fair Catch [Single Entry]",
-    "contestType": "Single Entry",
-    "fee": 12,
-    "guarantee": 50000,
-    "field": 4900,
-    "lineupLabel": "Lineup B",
-    "lineup": [
-      {"slot": "QB", "player": "Trevor Lawrence"},
-      {"slot": "RB", "player": "Bijan Robinson"},
-      {"slot": "RB", "player": "Jonathan Taylor"},
-      {"slot": "WR", "player": "Josh Cameron"},
-      {"slot": "WR", "player": "Carnell Tate"},
-      {"slot": "WR", "player": "Malik Nabers"},
-      {"slot": "TE", "player": "Brenton Strange"},
-      {"slot": "FLEX", "player": "Antonio Williams"},
-      {"slot": "DST", "player": "Commanders"}
-    ],
-    "salary": 49400,
-    "score": 167.22,
-    "place": 85,
-    "cashLine": null,
-    "winnings": 50,
-    "result": "cashed",
-    "notes": "Field of about 4,900, taken from the DK screenshot."
-  }
-]
-</script>
 <script>
 const STARTING_BANKROLL=500;
 const KEY='dfsLedger.overlay.v1';
 const SALARY_CAP={DK:50000,FD:60000};
 const SITES={DK:'DraftKings',FD:'FanDuel'};
 const TYPES=['Single Entry','3-max','GPP','Cash'];
-const SLOTS=/^(QB|RB|WR|TE|FLEX|DST|D\/ST|DEF|K|UTIL|SUPER|CPT|SFLEX)$/i;
+const SLOTS=/^(QB|RB|WR|TE|FLEX|DST|D\/ST|DEF|K|PG|SG|SF|PF|C|G|F|UTIL|SUPER|CPT|SFLEX)$/i;
 const MINUS='\u2212', DASH='\u2014';
-const SEED=JSON.parse(document.getElementById('seed').textContent);
+let SEED=[];
 let overlay=JSON.parse(localStorage.getItem(KEY)||'{}');
-const F={status:'All',site:'All',type:'All'};
+const F={status:'All',site:'All',type:'All',sport:'All'};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(overlay));
 const $=id=>document.getElementById(id);
 function entries(){
@@ -307,17 +231,31 @@ function coerceLineup(v){
 function lineupToText(list){return (list||[]).map(p=>`${p.slot?p.slot+' ':''}${p.player}`.trim()).join('\n')}
 function lineupToCSV(list){return (list||[]).map(p=>p.slot?`${p.slot}: ${p.player}`:p.player).join(' | ')}
 function clone(e){return {...e,lineup:(e.lineup||[]).map(p=>({...p}))}}
+function normSport(s){
+  s=String(s||'').trim();
+  if(/^nba$/i.test(s)||/^basketball$/i.test(s)) return 'NBA';
+  if(/^nfl$/i.test(s)||/^football$/i.test(s)) return 'NFL';
+  if(!s) return 'NFL';
+  return s.toUpperCase();
+}
+function sportOf(e){return normSport(e&&e.sport)}
 function blankOut(b){
   b.result=normResult(b.result);
   b.site=normSite(b.site);
+  b.sport=normSport(b.sport);
   b.contestType=normType(b.contestType);
   if(b.result==='pending') b.winnings=null;
   else if(b.winnings==null) b.winnings=0;
-  for(const k of ['week','guarantee','field','salary','score','place','cashLine','winnings']){
+  for(const k of ['week','guarantee','field','salary','score','place','rank','percentile','cashLine','winnings']){
     if(k==='winnings'&&b.result!=='pending') continue;
     if(b[k]==null||b[k]==='') delete b[k];
   }
-  for(const k of ['slate','notes']) if(b[k]==null||String(b[k]).trim()==='') delete b[k];
+  for(const k of ['slate','notes','contestId','entryId']){
+    if(b[k]==null||String(b[k]).trim()==='') delete b[k];
+    else b[k]=String(b[k]).trim();
+  }
+  if(b.payoutInferred===true||b.payoutInferred==='true') b.payoutInferred=true;
+  else delete b.payoutInferred;
   if(!b.contestType) delete b.contestType;
   b.lineup=b.lineup||[];
   return b;
@@ -330,8 +268,21 @@ function dayShort(d){
   const dt=new Date(String(d)+'T12:00:00');
   return Number.isNaN(dt.getTime())?(d||''):dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 }
+function rankOf(e){
+  const raw=e.rank!=null&&e.rank!==''?e.rank:e.place;
+  return num(raw);
+}
+function fmtRank(e){
+  const r=rankOf(e);
+  return r==null?DASH:numFmt(r);
+}
+function fmtBeaten(e){
+  if(e.percentile==null||e.percentile==='') return DASH;
+  const n=num(String(e.percentile).replace(/%/g,''));
+  return n==null?DASH:n.toFixed(1)+'%';
+}
 function topPct(e){
-  const place=+e.place, field=+e.field;
+  const place=rankOf(e), field=+e.field;
   if(!(place>0)||!(field>0)) return null;
   return place/field;
 }
@@ -351,25 +302,53 @@ function salaryHTML(e){
   }
   return s;
 }
-function groupRows(list,keyFn,labelFn,sortFn){
+function groupRows(list,keyFn,labelFn,sortFn,start=STARTING_BANKROLL){
   const groups=new Map();
   for(const e of list){
     const k=keyFn(e);
     if(!groups.has(k)) groups.set(k,[]);
     groups.get(k).push(e);
   }
-  let run=STARTING_BANKROLL;
+  let run=start;
   return [...groups.keys()].sort(sortFn).map(k=>{
     const a=agg(groups.get(k));
     run=r2(run+a.net);
     return {...a,label:labelFn(k),bankroll:run};
   });
 }
-function statTable(rows){
-  let h='<tr><th></th><th>Entries</th><th>Fees</th><th>Winnings</th><th>Net</th><th>ROI</th><th title="Running bankroll">Bankroll</th></tr>';
+function weekRows(list,start){
+  const groups=new Map();
+  for(const e of list){
+    const hasWeek=e.week!=null&&e.week!=='';
+    const k=hasWeek?'w:'+e.week:'d:'+(e.date||'');
+    if(!groups.has(k)) groups.set(k,{items:[],sort:e.date||'9999-99-99'});
+    const g=groups.get(k);
+    g.items.push(e);
+    const when=e.date||'9999-99-99';
+    if(when<g.sort) g.sort=when;
+  }
+  let run=start;
+  return [...groups.keys()].sort((a,b)=>{
+    const ga=groups.get(a), gb=groups.get(b);
+    return String(ga.sort).localeCompare(String(gb.sort))||a.localeCompare(b);
+  }).map(k=>{
+    const g=groups.get(k);
+    const a=agg(g.items);
+    run=r2(run+a.net);
+    const sports=[...new Set(g.items.map(sportOf))];
+    let label=k.startsWith('w:')?'Week '+k.slice(2):(g.sort&&g.sort[0]!=='9'?dayFull(g.sort):DASH);
+    if(sports.length===1) label+=' · '+sports[0];
+    return {...a,label,bankroll:run};
+  });
+}
+function statTable(rows,combined){
+  const head=combined?'Bankroll':'Running';
+  const title=combined?'Running bankroll from the shared start':'Running net of these rows';
+  let h=`<tr><th></th><th>Entries</th><th>Fees</th><th>Winnings</th><th>Net</th><th>ROI</th><th title="${title}">${head}</th></tr>`;
   if(!rows.length) return h+'<tr><td colspan="7">No entries</td></tr>';
   for(const r of rows){
-    h+=`<tr><td>${esc(r.label)}</td><td>${r.n}</td><td>${money(r.fees,false)}</td><td>${money(r.winnings,false)}</td><td class="${cls(r.net)}">${money(r.net)}</td><td class="${r.settledFees?cls(r.net):''}">${roiText(r.net,r.settledFees)}</td><td class="${cls(r.bankroll-STARTING_BANKROLL)}">${money(r.bankroll,false)}</td></tr>`;
+    const tone=combined?r.bankroll-STARTING_BANKROLL:r.bankroll;
+    h+=`<tr><td>${esc(r.label)}</td><td>${r.n}</td><td>${money(r.fees,false)}</td><td>${money(r.winnings,false)}</td><td class="${cls(r.net)}">${money(r.net)}</td><td class="${r.settledFees?cls(r.net):''}">${roiText(r.net,r.settledFees)}</td><td class="${cls(tone)}">${money(r.bankroll,false)}</td></tr>`;
   }
   return h;
 }
@@ -382,17 +361,20 @@ function niceTicks(lo,hi){
   for(let v=Math.ceil((lo-1e-9)/step)*step;v<=hi+step*1e-6&&ticks.length<8;v+=step) ticks.push(r2(v));
   return ticks.length?ticks:[r2((lo+hi)/2)];
 }
-function drawChart(pts){
+function drawChart(pts,baseline){
   const W=920,H=208,L=72,R=18,T=20,B=32;
   const ys=pts.map(p=>p.y);
   let lo=Math.min(...ys), hi=Math.max(...ys);
-  if(hi-lo<50){const mid=(hi+lo)/2; lo=mid-25; hi=mid+25}
-  else{const p=(hi-lo)*0.2; lo-=p; hi+=p}
+  const span=hi-lo;
+  const magnitude=Math.max(Math.abs(lo),Math.abs(hi),Math.abs(baseline));
+  if(span<50&&magnitude>100){const mid=(hi+lo)/2; lo=mid-25; hi=mid+25}
+  else if(span<8){const mid=(hi+lo)/2; const pad=Math.max(4,(8-span)/2); lo=mid-pad; hi=mid+pad}
+  else{const p=span*0.2||1; lo-=p; hi+=p}
   const iw=W-L-R, ih=H-T-B;
   const X=i=>pts.length<2?L+iw/2:L+iw*i/(pts.length-1);
   const Y=v=>T+(hi-v)/(hi-lo)*ih;
   const end=pts[pts.length-1].y;
-  const stroke=r2(end)>STARTING_BANKROLL?'#3ecf8e':r2(end)<STARTING_BANKROLL?'#f26d6d':'#7aa2f7';
+  const stroke=r2(end)>r2(baseline)?'#3ecf8e':r2(end)<r2(baseline)?'#f26d6d':'#7aa2f7';
   let g='';
   for(const v of niceTicks(lo,hi)){
     if(v<lo-1e-6||v>hi+1e-6) continue;
@@ -400,7 +382,7 @@ function drawChart(pts){
     g+=`<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}" stroke="#2a2f3a"/>`;
     g+=`<text x="${L-8}" y="${(y+4).toFixed(1)}" text-anchor="end" fill="#8b93a3" font-size="11">${esc(money(v,false))}</text>`;
   }
-  const y0=Y(STARTING_BANKROLL);
+  const y0=Y(baseline);
   if(y0>=T&&y0<=T+ih) g+=`<line x1="${L}" y1="${y0.toFixed(1)}" x2="${W-R}" y2="${y0.toFixed(1)}" stroke="#8b93a3" stroke-dasharray="4 4" opacity="0.8"/>`;
   const line=pts.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(p.y).toFixed(1)}`).join(' ');
   const area=`${line} L${X(pts.length-1).toFixed(1)} ${(T+ih).toFixed(1)} L${X(0).toFixed(1)} ${(T+ih).toFixed(1)} Z`;
@@ -416,12 +398,13 @@ function drawChart(pts){
   const lx=X(pts.length-1), ly=Y(end);
   const labelY=ly<T+28?ly+18:ly-10;
   dots+=`<text x="${(lx-8).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="end" fill="${stroke}" font-size="12" font-weight="700">${esc(money(end,false))}</text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Running bankroll from ${esc(money(STARTING_BANKROLL,false))} to ${esc(money(end,false))}" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">${g}<path d="${area}" fill="${stroke}" opacity="0.12"/><path d="${line}" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>`;
+  const kind=r2(baseline)===STARTING_BANKROLL?'Running bankroll':'Running profit';
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${kind} from ${esc(money(baseline,false))} to ${esc(money(end,false))}" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">${g}<path d="${area}" fill="${stroke}" opacity="0.12"/><path d="${line}" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>`;
 }
-function series(list){
+function series(list,baseline){
   const chrono=list.map((e,i)=>[e,i]).sort((a,b)=>cmpNewest(b,a));
-  const pts=[{label:'Start',y:STARTING_BANKROLL}];
-  let run=STARTING_BANKROLL, cur=null;
+  const pts=[{label:'Start',y:baseline}];
+  let run=baseline, cur=null;
   for(const [e] of chrono){
     run=r2(run+profit(e));
     if(cur&&cur.key===e.date) cur.y=run;
@@ -441,21 +424,31 @@ function resultBadge(e){
   return '<span class="st">Pending</span>';
 }
 function renderLog(rows){
-  const cols=9;
+  const cols=10;
   if(!rows.length){$('log').innerHTML=`<tbody><tr><td>No entries.</td></tr></tbody>`; return}
-  const head=`<thead><tr><th>Entry</th><th>Contest</th><th class="num">Fee</th><th class="num">Field</th><th class="num">Place</th><th class="num" title="Finish percentile (place / field)">Top %</th><th class="num">Winnings</th><th class="num">Net</th><th></th></tr></thead>`;
+  const head=`<thead><tr><th>Entry</th><th>Contest</th><th class="num">Fee</th><th class="num">Field</th><th class="num">Rank</th><th class="num" title="Rank / field size">Top %</th><th class="num" title="Percent of the field beaten">Beaten</th><th class="num">Winnings</th><th class="num">Net</th><th></th></tr></thead>`;
   const body=rows.map(e=>{
     const pending=e.result!=='cashed'&&e.result!=='missed';
     const p=profit(e);
-    const bits=[e.guarantee!=null?`GTD ${esc(money(e.guarantee,false))}`:'',salaryHTML(e),e.score!=null?`Score ${esc(numFmt(e.score))}`:'',e.cashLine!=null?`Cash line ${esc(numFmt(e.cashLine))}`:''].filter(Boolean);
+    const bits=[
+      e.contestId?`Contest ${esc(e.contestId)}`:'',
+      e.entryId?`Entry ${esc(e.entryId)}`:'',
+      e.guarantee!=null?`GTD ${esc(money(e.guarantee,false))}`:'',
+      salaryHTML(e),
+      e.score!=null?`Score ${esc(numFmt(e.score))}`:'',
+      e.cashLine!=null?`Cash line ${esc(numFmt(e.cashLine))}`:''
+    ].filter(Boolean);
     const lineup=(e.lineup||[]).map(pl=>`<div class="lu"><span class="slot">${esc(pl.slot||DASH)}</span>${esc(pl.player)}</div>`).join('');
     const sub=[siteName(e.site),e.slate,e.contestType].filter(Boolean).map(esc).join(' · ');
-    return `<tbody data-id="${esc(e.id)}"><tr class="main"><td><div class="pk">${esc(e.lineupLabel||'Entry')}${resultBadge(e)}</div><div class="mut">${esc(dayFull(e.date))}${e.week!=null?` · Week ${esc(e.week)}`:''}</div></td><td><div>${esc(e.contest||DASH)}</div><div class="mut">${sub}</div></td><td class="num">${money(+e.fee||0,false)}</td><td class="num">${e.field!=null?numFmt(e.field):DASH}</td><td class="num">${e.place!=null?numFmt(e.place):DASH}</td><td class="num">${fmtTop(e)}</td><td class="num">${pending?DASH:money(+e.winnings||0,false)}</td><td class="num ${pending?'':cls(p)}">${pending?DASH:money(p)}</td><td><div class="acts"><button type="button" data-a="cashed" class="${e.result==='cashed'?'sel':''}">Cashed</button><button type="button" data-a="missed" class="${e.result==='missed'?'sel':''}">Missed</button><button type="button" data-a="edit">Edit</button><button type="button" data-a="del">Delete</button></div></td></tr><tr class="detail"><td colspan="${cols}"><div class="lus">${lineup}</div>${bits.length?`<div class="mut">${bits.join(' · ')}</div>`:''}${e.notes?`<div class="notes">${esc(e.notes)}</div>`:''}</td></tr></tbody>`;
+    const win=pending?DASH:money(+e.winnings||0,false)+(e.payoutInferred?'<span class="inf">inferred</span>':'');
+    return `<tbody data-id="${esc(e.id)}"><tr class="main"><td><div class="pk">${esc(e.lineupLabel||'Entry')}${resultBadge(e)}<span class="sport">${esc(sportOf(e))}</span></div><div class="mut">${esc(dayFull(e.date))}${e.week!=null?` · Week ${esc(e.week)}`:''}</div></td><td><div>${esc(e.contest||DASH)}</div><div class="mut">${sub}</div></td><td class="num">${money(+e.fee||0,false)}</td><td class="num">${e.field!=null?numFmt(e.field):DASH}</td><td class="num">${fmtRank(e)}</td><td class="num">${fmtTop(e)}</td><td class="num">${fmtBeaten(e)}</td><td class="num">${win}</td><td class="num ${pending?'':cls(p)}">${pending?DASH:money(p)}</td><td><div class="acts"><button type="button" data-a="cashed" class="${e.result==='cashed'?'sel':''}">Cashed</button><button type="button" data-a="missed" class="${e.result==='missed'?'sel':''}">Missed</button><button type="button" data-a="edit">Edit</button><button type="button" data-a="del">Delete</button></div></td></tr><tr class="detail"><td colspan="${cols}"><div class="lus">${lineup}</div>${bits.length?`<div class="mut">${bits.join(' · ')}</div>`:''}${e.notes?`<div class="notes">${esc(e.notes)}</div>`:''}</td></tr></tbody>`;
   }).join('');
   $('log').innerHTML=head+body;
 }
+function inSport(e){return F.sport==='All'||sportOf(e)===F.sport}
 function visible(){
   return sortedEntries().filter(e=>{
+    if(!inSport(e)) return false;
     if(F.status==='Pending'&&e.result!=='pending') return false;
     if(F.status==='Settled'&&(e.result==='pending'||!e.result)) return false;
     if(F.site!=='All'&&e.site!==F.site) return false;
@@ -463,29 +456,44 @@ function visible(){
     return true;
   });
 }
+function sportChoices(all){
+  const have=new Set(all.map(sportOf));
+  const base=['All','NFL','NBA'];
+  return base.concat([...have].filter(s=>s&&!base.includes(s)).sort());
+}
 function render(){
-  const all=entries(), a=agg(all), bank=r2(STARTING_BANKROLL+a.net);
+  const all=entries(), view=all.filter(inSport), a=agg(view);
+  const bank=r2(STARTING_BANKROLL+agg(all).net);
+  const combined=F.sport==='All';
+  const start=combined?STARTING_BANKROLL:0;
+  $('netLabel').textContent=combined?'Net profit':`Net profit · ${F.sport}`;
   $('net').textContent=money(a.net); $('net').className='big '+cls(a.net);
+  const scope=combined?'All sports':F.sport;
   $('sub').innerHTML=a.inPlay
-    ? `${a.cashed+a.missed} settled, <span class="inplay">${esc(money(a.inPlay,false))} in play</span>`
-    : `${a.cashed+a.missed} settled, ${esc(money(a.settledFees,false))} fees`;
+    ? `${a.cashed+a.missed} settled, <span class="inplay">${esc(money(a.inPlay,false))} in play</span> · ${esc(scope)}`
+    : `${a.cashed+a.missed} settled, ${esc(money(a.settledFees,false))} fees · ${esc(scope)}`;
   $('bank').textContent=money(bank,false); $('bank').className='big '+cls(bank-STARTING_BANKROLL);
-  $('bankSub').textContent=`Started at ${money(STARTING_BANKROLL,false)}`;
+  $('bankSub').textContent=`Combined · started at ${money(STARTING_BANKROLL,false)}`;
   $('rec').textContent=`${a.cashed}-${a.missed}-${a.pending}`;
   $('cash').textContent=pct(a.cashPct);
   $('roi').textContent=roiText(a.net,a.settledFees); $('roi').className='v '+(a.settledFees?cls(a.net):'');
   $('fees').textContent=money(a.fees,false);
-  const weekKey=e=>e.week==null||e.week===''?DASH:String(e.week);
-  $('bySite').innerHTML=statTable(groupRows(all,e=>e.site||DASH,k=>siteName(k),(a,b)=>siteName(a).localeCompare(siteName(b))));
-  $('byType').innerHTML=statTable(groupRows(all,e=>e.contestType||DASH,k=>k,(a,b)=>(TYPES.indexOf(a)<0?99:TYPES.indexOf(a))-(TYPES.indexOf(b)<0?99:TYPES.indexOf(b))||String(a).localeCompare(String(b))));
-  $('byWeek').innerHTML=statTable(groupRows(all,weekKey,k=>k===DASH?DASH:`Week ${k}`,(a,b)=>(a===DASH?999:+a)-(b===DASH?999:+b)));
-  const pts=series(all);
-  $('chart').innerHTML=drawChart(pts);
-  $('chartNote').textContent=`Dashed line is the ${money(STARTING_BANKROLL,false)} start. Pending entries stay flat until they settle.`;
+  $('bySite').innerHTML=statTable(groupRows(view,e=>e.site||DASH,k=>siteName(k),(a,b)=>siteName(a).localeCompare(siteName(b)),start),combined);
+  $('byType').innerHTML=statTable(groupRows(view,e=>e.contestType||DASH,k=>k,(a,b)=>(TYPES.indexOf(a)<0?99:TYPES.indexOf(a))-(TYPES.indexOf(b)<0?99:TYPES.indexOf(b))||String(a).localeCompare(String(b)),start),combined);
+  $('byWeek').innerHTML=statTable(weekRows(view,start),combined);
+  const baseline=combined?STARTING_BANKROLL:0;
+  $('chartTitle').textContent=combined?'Running bankroll':`Running profit · ${F.sport}`;
+  $('chart').innerHTML=drawChart(series(view,baseline),baseline);
+  $('chartNote').textContent=combined
+    ? `Dashed line is the ${money(STARTING_BANKROLL,false)} start. Pending entries stay flat until they settle.`
+    : `${F.sport} only, from $0. The bankroll above stays combined. Pending entries stay flat until they settle.`;
+  const choices=sportChoices(all);
+  if(!choices.includes(F.sport)) F.sport='All';
+  seg('fSport',choices,'sport');
   seg('fStatus',['All','Pending','Settled'],'status');
-  const sites=[...new Set(all.map(e=>e.site).filter(Boolean))].sort((a,b)=>siteName(a).localeCompare(siteName(b)));
+  const sites=[...new Set(view.map(e=>e.site).filter(Boolean))].sort((a,b)=>siteName(a).localeCompare(siteName(b)));
   seg('fSite',[{v:'All',label:'All'},...sites.map(s=>({v:s,label:siteName(s)}))],'site');
-  const types=[...new Set(all.map(e=>e.contestType).filter(Boolean))].sort((a,b)=>(TYPES.indexOf(a)<0?99:TYPES.indexOf(a))-(TYPES.indexOf(b)<0?99:TYPES.indexOf(b)));
+  const types=[...new Set(view.map(e=>e.contestType).filter(Boolean))].sort((a,b)=>(TYPES.indexOf(a)<0?99:TYPES.indexOf(a))-(TYPES.indexOf(b)<0?99:TYPES.indexOf(b)));
   seg('fType',[{v:'All',label:'All'},...types.map(t=>({v:t,label:t}))],'type');
   renderLog(visible());
 }
@@ -521,15 +529,22 @@ function fillTypes(current){
   if(current&&!opts.includes(current)) opts.push(current);
   frm.elements.contestType.innerHTML=opts.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
 }
+function fillSport(current){
+  const opts=['NFL','NBA'];
+  if(current&&!opts.includes(current)) opts.push(current);
+  frm.elements.sport.innerHTML=opts.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+}
 function openDlg(entry,preset){
   editing=entry?clone(entry):null;
   $('dt').textContent=editing?'Edit entry':'Add entry';
-  const v=Object.assign({date:new Date().toLocaleDateString('en-CA'),site:'DK',contestType:'Single Entry',result:'pending'},editing||{},preset||{});
-  fillSite(v.site); fillTypes(v.contestType);
+  const v=Object.assign({date:new Date().toLocaleDateString('en-CA'),site:'DK',sport:F.sport==='All'?'NFL':F.sport,contestType:'Single Entry',result:'pending'},editing||{},preset||{});
+  fillSite(v.site); fillTypes(v.contestType); fillSport(normSport(v.sport));
   frm.reset();
   for(const el of frm.elements){
     if(!el.name) continue;
     if(el.name==='lineupText') el.value=lineupToText(v.lineup);
+    else if(el.name==='payoutInferred') el.checked=v.payoutInferred===true;
+    else if(el.name==='rank') el.value=(v.rank??v.place)??'';
     else el.value=v[el.name]??'';
   }
   dlg.showModal();
@@ -545,6 +560,7 @@ frm.addEventListener('submit',ev=>{
   b.date=d.date;
   b.week=num(d.week);
   b.site=normSite(d.site);
+  b.sport=normSport(d.sport);
   b.slate=String(d.slate||'').trim();
   b.contestType=normType(d.contestType);
   b.fee=num(d.fee)??0;
@@ -552,16 +568,18 @@ frm.addEventListener('submit',ev=>{
   b.field=num(d.field);
   b.salary=num(d.salary);
   b.score=num(d.score);
-  b.place=num(d.place);
+  b.rank=num(d.rank);
+  b.percentile=num(d.percentile);
   b.cashLine=num(d.cashLine);
   b.winnings=num(d.winnings);
+  b.payoutInferred=!!frm.elements.payoutInferred.checked;
   b.result=d.result;
   b.notes=String(d.notes||'').trim();
   b.lineup=parseLineup(d.lineupText);
   put(blankOut(b));
 });
-const COLS=['id','date','week','site','slate','contest','contestType','fee','guarantee','field','lineupLabel','lineup','salary','score','place','cashLine','winnings','result','profit','notes'];
-const HEADER={'id':'id','date':'date','week':'week','site':'site','slate':'slate','contest':'contest','contestname':'contest','contesttype':'contestType','type':'contestType','fee':'fee','entryfee':'fee','guarantee':'guarantee','gtd':'guarantee','field':'field','fieldsize':'field','lineuplabel':'lineupLabel','label':'lineupLabel','lineup':'lineup','salary':'salary','salaryused':'salary','score':'score','place':'place','finish':'place','finishplace':'place','cashline':'cashLine','winnings':'winnings','payout':'winnings','result':'result','notes':'notes'};
+const COLS=['id','sport','date','week','site','slate','contest','contestId','entryId','contestType','fee','guarantee','field','rank','place','percentile','lineupLabel','lineup','salary','score','cashLine','winnings','payoutInferred','result','profit','notes'];
+const HEADER={'id':'id','sport':'sport','date':'date','week':'week','site':'site','slate':'slate','contest':'contest','contestname':'contest','contestid':'contestId','entryid':'entryId','contesttype':'contestType','type':'contestType','fee':'fee','entryfee':'fee','guarantee':'guarantee','gtd':'guarantee','field':'field','fieldsize':'field','rank':'rank','place':'place','finish':'place','finishplace':'place','percentile':'percentile','beaten':'percentile','lineuplabel':'lineupLabel','label':'lineupLabel','lineup':'lineup','salary':'salary','salaryused':'salary','score':'score','cashline':'cashLine','winnings':'winnings','payout':'winnings','payoutinferred':'payoutInferred','inferred':'payoutInferred','result':'result','notes':'notes'};
 $('exp').onclick=()=>{
   const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=sortedEntries();
@@ -593,9 +611,12 @@ $('file').onchange=async e=>{
   for(const r of rows){
     const b={}; hd.forEach((h,i)=>{if(h&&h!=='profit') b[h]=r[i]});
     if(!b.date||!(b.contest||b.lineupLabel||b.lineup)) continue;
-    for(const k of ['week','fee','guarantee','field','salary','score','place','cashLine','winnings']) b[k]=num(b[k]);
+    for(const k of ['week','fee','guarantee','field','salary','score','place','rank','percentile','cashLine','winnings']) b[k]=num(b[k]);
     b.fee=b.fee??0;
     b.site=normSite(b.site);
+    b.sport=normSport(b.sport);
+    b.contestId=String(b.contestId||'').trim();
+    b.entryId=String(b.entryId||'').trim();
     b.contestType=normType(b.contestType);
     b.result=normResult(b.result);
     b.lineup=coerceLineup(b.lineup);
@@ -608,6 +629,21 @@ $('file').onchange=async e=>{
   }
   save(); render(); alert(`Imported ${n} entries (matching ids updated).`); e.target.value='';
 };
-$('reset').onclick=()=>{if(confirm('Discard all browser changes and revert to the seed?')){overlay={}; save(); render()}};
-render();
+$('reset').onclick=()=>{if(confirm('Discard all browser changes and revert to the saved entries?')){overlay={}; save(); render()}};
+async function boot(){
+  try{
+    const res=await fetch(new URL('entries.json', window.location.href), {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    if(!Array.isArray(data)) throw new Error('entries.json must be a JSON array');
+    SEED=data;
+  }catch(err){
+    $('net').textContent=DASH;
+    $('sub').textContent='Could not load entries.json';
+    $('chartNote').textContent=String(err&&err.message||err);
+    return;
+  }
+  render();
+}
+boot();
 </script></body></html>
