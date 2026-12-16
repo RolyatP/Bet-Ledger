@@ -224,5 +224,109 @@
     "result": "missed",
     "payoutInferred": true,
     "notes": "Payout inferred. The standings export has no payout column."
+  },
+  {
+    "id": "dk-198821697-5379250480",
+    "sport": "NBA",
+    "date": "2026-12-15",
+    "site": "DK",
+    "contest": "NBA $15K And-One",
+    "contestId": "198821697",
+    "entryId": "5379250480",
+    "contestType": "GPP",
+    "fee": 1,
+    "field": 17835,
+    "rank": 944,
+    "percentile": 94.6,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "PG",
+        "player": "Ja Morant"
+      },
+      {
+        "slot": "SG",
+        "player": "Stephon Castle"
+      },
+      {
+        "slot": "SF",
+        "player": "Christian Braun"
+      },
+      {
+        "slot": "PF",
+        "player": "Aaron Gordon"
+      },
+      {
+        "slot": "C",
+        "player": "Nikola Jokic"
+      },
+      {
+        "slot": "G",
+        "player": "Scoot Henderson"
+      },
+      {
+        "slot": "F",
+        "player": "DeMar DeRozan"
+      },
+      {
+        "slot": "UTIL",
+        "player": "Cameron Johnson"
+      }
+    ],
+    "score": 255.5,
+    "winnings": 3,
+    "result": "cashed"
+  },
+  {
+    "id": "dk-198810643-5379250976",
+    "sport": "NBA",
+    "date": "2026-12-15",
+    "site": "DK",
+    "contest": "NBA $1K Daily Dollar [Single Entry]",
+    "contestId": "198810643",
+    "entryId": "5379250976",
+    "contestType": "Single Entry",
+    "fee": 1,
+    "field": 1189,
+    "rank": 239,
+    "percentile": 79,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "PG",
+        "player": "Ja Morant"
+      },
+      {
+        "slot": "SG",
+        "player": "Sidy Cissoko"
+      },
+      {
+        "slot": "SF",
+        "player": "DeMar DeRozan"
+      },
+      {
+        "slot": "PF",
+        "player": "Aaron Gordon"
+      },
+      {
+        "slot": "C",
+        "player": "Nikola Jokic"
+      },
+      {
+        "slot": "G",
+        "player": "James Harden"
+      },
+      {
+        "slot": "F",
+        "player": "Julian Champagnie"
+      },
+      {
+        "slot": "UTIL",
+        "player": "Donovan Clingan"
+      }
+    ],
+    "score": 240,
+    "winnings": 1.5,
+    "result": "cashed"
   }
 ]
