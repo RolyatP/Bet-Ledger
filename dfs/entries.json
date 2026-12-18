@@ -328,5 +328,109 @@
     "score": 240,
     "winnings": 1.5,
     "result": "cashed"
+  },
+  {
+    "id": "dk-198921835-5381275181",
+    "sport": "NBA",
+    "date": "2026-12-17",
+    "site": "DK",
+    "contest": "NBA $12K And-One [20 Entry Max]",
+    "contestId": "198921835",
+    "entryId": "5381275181",
+    "contestType": "GPP",
+    "fee": 1,
+    "field": 14268,
+    "rank": 5142,
+    "percentile": 63.4,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "PG",
+        "player": "Jamal Murray"
+      },
+      {
+        "slot": "SG",
+        "player": "Ja Morant"
+      },
+      {
+        "slot": "SF",
+        "player": "Christian Braun"
+      },
+      {
+        "slot": "PF",
+        "player": "Morez Johnson"
+      },
+      {
+        "slot": "C",
+        "player": "Daniel Gafford"
+      },
+      {
+        "slot": "G",
+        "player": "Kingston Flemings"
+      },
+      {
+        "slot": "F",
+        "player": "Zaccharie Risacher"
+      },
+      {
+        "slot": "UTIL",
+        "player": "Nikola Jokic"
+      }
+    ],
+    "score": 275.25,
+    "winnings": 0,
+    "result": "missed"
+  },
+  {
+    "id": "dk-198904465-5381262430",
+    "sport": "NBA",
+    "date": "2026-12-17",
+    "site": "DK",
+    "contest": "NBA $1K Daily Dollar [Single Entry]",
+    "contestId": "198904465",
+    "entryId": "5381262430",
+    "contestType": "Single Entry",
+    "fee": 1,
+    "field": 1189,
+    "rank": 857,
+    "percentile": 27.4,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "PG",
+        "player": "Jamal Murray"
+      },
+      {
+        "slot": "SG",
+        "player": "Caleb Martin"
+      },
+      {
+        "slot": "SF",
+        "player": "Deni Avdija"
+      },
+      {
+        "slot": "PF",
+        "player": "Obi Toppin"
+      },
+      {
+        "slot": "C",
+        "player": "Daniel Gafford"
+      },
+      {
+        "slot": "G",
+        "player": "DeMar DeRozan"
+      },
+      {
+        "slot": "F",
+        "player": "Morez Johnson"
+      },
+      {
+        "slot": "UTIL",
+        "player": "Nikola Jokic"
+      }
+    ],
+    "score": 252,
+    "winnings": 0,
+    "result": "missed"
   }
 ]
