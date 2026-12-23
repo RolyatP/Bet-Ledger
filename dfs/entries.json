@@ -118,6 +118,438 @@
     "notes": "Field of about 4,900, taken from the DK screenshot."
   },
   {
+    "id": "dk-198394689-5366453696",
+    "sport": "NFL",
+    "date": "2026-12-06",
+    "site": "DK",
+    "contest": "NFL $50K Red Zone",
+    "contestId": "198394689",
+    "entryId": "5366453696",
+    "contestType": "GPP",
+    "fee": 50,
+    "field": 1136,
+    "rank": 543,
+    "percentile": 52.2,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "QB",
+        "player": "Josh Allen"
+      },
+      {
+        "slot": "RB",
+        "player": "Bucky Irving"
+      },
+      {
+        "slot": "RB",
+        "player": "Chase Brown"
+      },
+      {
+        "slot": "WR",
+        "player": "Amon-Ra St. Brown"
+      },
+      {
+        "slot": "WR",
+        "player": "Khalil Shakir"
+      },
+      {
+        "slot": "WR",
+        "player": "Mack Hollins"
+      },
+      {
+        "slot": "TE",
+        "player": "Kyle Pitts Sr."
+      },
+      {
+        "slot": "FLEX",
+        "player": "Dalton Kincaid"
+      },
+      {
+        "slot": "DST",
+        "player": "49ers"
+      }
+    ],
+    "score": 121.579994,
+    "winnings": 0,
+    "result": "missed",
+    "payoutInferred": true,
+    "notes": "Payout inferred. The standings export has no payout column."
+  },
+  {
+    "id": "dk-198394772-5366444539",
+    "sport": "NFL",
+    "date": "2026-12-06",
+    "site": "DK",
+    "contest": "NFL $50K Red Zone",
+    "contestId": "198394772",
+    "entryId": "5366444539",
+    "contestType": "GPP",
+    "fee": 50,
+    "field": 1136,
+    "rank": 685,
+    "percentile": 39.6,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "QB",
+        "player": "Jared Goff"
+      },
+      {
+        "slot": "RB",
+        "player": "James Cook III"
+      },
+      {
+        "slot": "RB",
+        "player": "Bucky Irving"
+      },
+      {
+        "slot": "WR",
+        "player": "Amon-Ra St. Brown"
+      },
+      {
+        "slot": "WR",
+        "player": "Mack Hollins"
+      },
+      {
+        "slot": "WR",
+        "player": "Jerry Jeudy"
+      },
+      {
+        "slot": "TE",
+        "player": "Sam LaPorta"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Aaron Jones Sr."
+      },
+      {
+        "slot": "DST",
+        "player": "Eagles"
+      }
+    ],
+    "score": 115.02,
+    "winnings": 0,
+    "result": "missed",
+    "payoutInferred": true,
+    "notes": "Payout inferred. The standings export has no payout column."
+  },
+  {
+    "id": "dk-198394738-5366444617",
+    "sport": "NFL",
+    "date": "2026-12-06",
+    "site": "DK",
+    "contest": "NFL $125K Fair Catch",
+    "contestId": "198394738",
+    "entryId": "5366444617",
+    "contestType": "GPP",
+    "fee": 12,
+    "field": 12254,
+    "rank": 6849,
+    "percentile": 44,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "QB",
+        "player": "Jared Goff"
+      },
+      {
+        "slot": "RB",
+        "player": "James Cook III"
+      },
+      {
+        "slot": "RB",
+        "player": "Bucky Irving"
+      },
+      {
+        "slot": "WR",
+        "player": "Amon-Ra St. Brown"
+      },
+      {
+        "slot": "WR",
+        "player": "Mack Hollins"
+      },
+      {
+        "slot": "WR",
+        "player": "Jerry Jeudy"
+      },
+      {
+        "slot": "TE",
+        "player": "Sam LaPorta"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Aaron Jones Sr."
+      },
+      {
+        "slot": "DST",
+        "player": "Eagles"
+      }
+    ],
+    "score": 115.02,
+    "winnings": 0,
+    "result": "missed"
+  },
+  {
+    "id": "dk-198703256-5373244253",
+    "sport": "NFL",
+    "date": "2026-12-10",
+    "site": "DK",
+    "contest": "NFL Showdown MIN@NE",
+    "contestId": "198703256",
+    "entryId": "5373244253",
+    "contestType": "GPP",
+    "fee": 20,
+    "field": 1176,
+    "rank": 571,
+    "percentile": 50.6,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "CPT",
+        "player": "Justin Jefferson"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Kirk Cousins"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Rhamondre Stevenson"
+      },
+      {
+        "slot": "FLEX",
+        "player": "T.J. Hockenson"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Vikings"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Tai Felton"
+      }
+    ],
+    "score": 58.79,
+    "winnings": 0,
+    "result": "missed",
+    "payoutInferred": true,
+    "notes": "Payout inferred. The standings export has no payout column."
+  },
+  {
+    "id": "dk-198703295-5373238014",
+    "sport": "NFL",
+    "date": "2026-12-10",
+    "site": "DK",
+    "contest": "NFL Showdown MIN@NE",
+    "contestId": "198703295",
+    "entryId": "5373238014",
+    "contestType": "GPP",
+    "fee": 5,
+    "field": 2378,
+    "rank": 1119,
+    "percentile": 51.9,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "CPT",
+        "player": "Justin Jefferson"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Kirk Cousins"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Rhamondre Stevenson"
+      },
+      {
+        "slot": "FLEX",
+        "player": "T.J. Hockenson"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Vikings"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Tai Felton"
+      }
+    ],
+    "score": 58.79,
+    "winnings": 0,
+    "result": "missed",
+    "payoutInferred": true,
+    "notes": "Payout inferred. The standings export has no payout column."
+  },
+  {
+    "id": "dk-198780260-5376615516",
+    "sport": "NFL",
+    "date": "2026-12-13",
+    "site": "DK",
+    "contest": "NFL $6K Red Zone [Single Entry]",
+    "contestId": "198780260",
+    "entryId": "5376615516",
+    "contestType": "Single Entry",
+    "fee": 50,
+    "field": 136,
+    "rank": 129,
+    "percentile": 5.1,
+    "lineupLabel": "ptpoker74",
+    "lineup": [
+      {
+        "slot": "QB",
+        "player": "Jared Goff"
+      },
+      {
+        "slot": "RB",
+        "player": "Isiah Pacheco"
+      },
+      {
+        "slot": "RB",
+        "player": "Kyle Monangai"
+      },
+      {
+        "slot": "WR",
+        "player": "Amon-Ra St. Brown"
+      },
+      {
+        "slot": "WR",
+        "player": "Carnell Tate"
+      },
+      {
+        "slot": "WR",
+        "player": "Rashee Rice"
+      },
+      {
+        "slot": "TE",
+        "player": "Sam LaPorta"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Dameon Pierce"
+      },
+      {
+        "slot": "DST",
+        "player": "Browns"
+      }
+    ],
+    "score": 120.44,
+    "winnings": 0,
+    "result": "missed"
+  },
+  {
+    "id": "dk-198601990-5376596203",
+    "sport": "NFL",
+    "date": "2026-12-13",
+    "site": "DK",
+    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+    "contestId": "198601990",
+    "entryId": "5376596203",
+    "contestType": "GPP",
+    "fee": 25,
+    "field": 117647,
+    "rank": 103928,
+    "percentile": 11.6,
+    "lineupLabel": "ptpoker74 (2/2)",
+    "lineup": [
+      {
+        "slot": "QB",
+        "player": "Brock Purdy"
+      },
+      {
+        "slot": "RB",
+        "player": "Isiah Pacheco"
+      },
+      {
+        "slot": "RB",
+        "player": "Dameon Pierce"
+      },
+      {
+        "slot": "WR",
+        "player": "Amon-Ra St. Brown"
+      },
+      {
+        "slot": "WR",
+        "player": "Carnell Tate"
+      },
+      {
+        "slot": "WR",
+        "player": "Keenan Allen"
+      },
+      {
+        "slot": "TE",
+        "player": "George Kittle"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Emanuel Wilson"
+      },
+      {
+        "slot": "DST",
+        "player": "Falcons"
+      }
+    ],
+    "score": 106.68,
+    "winnings": 0,
+    "result": "missed"
+  },
+  {
+    "id": "dk-198601990-5376574353",
+    "sport": "NFL",
+    "date": "2026-12-13",
+    "site": "DK",
+    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+    "contestId": "198601990",
+    "entryId": "5376574353",
+    "contestType": "GPP",
+    "fee": 25,
+    "field": 117647,
+    "rank": 114243,
+    "percentile": 2.9,
+    "lineupLabel": "ptpoker74 (1/2)",
+    "lineup": [
+      {
+        "slot": "QB",
+        "player": "Joe Burrow"
+      },
+      {
+        "slot": "RB",
+        "player": "Isiah Pacheco"
+      },
+      {
+        "slot": "RB",
+        "player": "Dameon Pierce"
+      },
+      {
+        "slot": "WR",
+        "player": "Amon-Ra St. Brown"
+      },
+      {
+        "slot": "WR",
+        "player": "Ja'Marr Chase"
+      },
+      {
+        "slot": "WR",
+        "player": "Rashee Rice"
+      },
+      {
+        "slot": "TE",
+        "player": "Mike Gesicki"
+      },
+      {
+        "slot": "FLEX",
+        "player": "Sam LaPorta"
+      },
+      {
+        "slot": "DST",
+        "player": "Browns"
+      }
+    ],
+    "score": 88.78001,
+    "winnings": 0,
+    "result": "missed"
+  },
+  {
     "id": "dk-198798078-5378418149",
     "sport": "NBA",
     "date": "2026-12-14",
@@ -432,5 +864,76 @@
     "score": 252,
     "winnings": 0,
     "result": "missed"
+  },
+  {
+    "id": "dk-2026-12-20-nfl-fair-catch-1k",
+    "sport": "NFL",
+    "date": "2026-12-20",
+    "site": "DK",
+    "contest": "NFL $1K Fair Catch [Single Entry]",
+    "contestType": "Single Entry",
+    "fee": 12,
+    "rank": 78,
+    "score": 112.78,
+    "winnings": 0,
+    "result": "missed",
+    "notes": "Logged from Paul's DraftKings Entry History screenshot (Dec 23, 2026)."
+  },
+  {
+    "id": "dk-2026-12-20-nfl-screen-pass-30k",
+    "sport": "NFL",
+    "date": "2026-12-20",
+    "site": "DK",
+    "contest": "NFL $30K Screen Pass [3 Entry Max]",
+    "contestType": "GPP",
+    "fee": 15,
+    "rank": 237,
+    "score": 168.18,
+    "winnings": 30,
+    "result": "cashed",
+    "notes": "Logged from Paul's DraftKings Entry History screenshot (Dec 23, 2026)."
+  },
+  {
+    "id": "dk-2026-12-20-nfl-milly-2.5m",
+    "sport": "NFL",
+    "date": "2026-12-20",
+    "site": "DK",
+    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+    "contestType": "GPP",
+    "fee": 25,
+    "rank": 68295,
+    "score": 126.48,
+    "winnings": 0,
+    "result": "missed",
+    "notes": "Logged from Paul's DraftKings Entry History screenshot (Dec 23, 2026)."
+  },
+  {
+    "id": "dk-2026-12-20-nba-quintuple-up-1",
+    "sport": "NBA",
+    "date": "2026-12-20",
+    "site": "DK",
+    "contest": "NBA $1 Quintuple Up [Top 5 Win $5]",
+    "contestType": "Cash",
+    "fee": 1,
+    "field": 28,
+    "rank": 9,
+    "score": 259,
+    "winnings": 0,
+    "result": "missed",
+    "notes": "Logged from Paul's DraftKings Entry History screenshot (Dec 23, 2026)."
+  },
+  {
+    "id": "dk-2026-12-20-nba-and-one-7.5k",
+    "sport": "NBA",
+    "date": "2026-12-20",
+    "site": "DK",
+    "contest": "NBA $7.5K And-One",
+    "contestType": "GPP",
+    "fee": 1,
+    "rank": 2693,
+    "score": 265,
+    "winnings": 0,
+    "result": "missed",
+    "notes": "Logged from Paul's DraftKings Entry History screenshot (Dec 23, 2026)."
   }
 ]
