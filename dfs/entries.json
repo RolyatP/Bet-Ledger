@@ -1015,5 +1015,23 @@
     "winnings": 0,
     "result": "missed",
     "notes": "Logged from Paul's DraftKings entry history CSV (pulled Dec 30, 2026)."
+  },
+  {
+    "id": "dk-199303664-5398363978",
+    "sport": "NBA",
+    "date": "2026-12-29",
+    "site": "DK",
+    "contest": "NBA $300K Fadeaway [$100K to 1st]",
+    "contestId": "199303664",
+    "entryId": "5398363978",
+    "contestType": "GPP",
+    "fee": 18,
+    "field": 19438,
+    "rank": 2035,
+    "lineupLabel": "ptpoker74",
+    "score": 296.25,
+    "winnings": 30,
+    "result": "cashed",
+    "notes": "Logged from Paul's DraftKings entry history CSV (pulled Dec 30, 2026)."
   }
 ]
